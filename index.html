@@ -240,6 +240,25 @@
     @media (max-width: 640px) {
       .canvas-wrap { height: 345px; }
     }
+  
+    @keyframes gachaTopPop {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      35% { transform: translateY(-6px) rotate(-6deg); opacity: 1; }
+      100% { transform: translateY(-48px) rotate(-22deg) scale(0.92); opacity: 0.25; }
+    }
+    @keyframes gachaBotPop {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      35% { transform: translateY(4px) rotate(4deg); opacity: 1; }
+      100% { transform: translateY(42px) rotate(14deg) scale(0.94); opacity: 0.28; }
+    }
+    @keyframes gachaCardRise {
+      0% { transform: scale(0.42) translateY(14px); opacity: 0; }
+      55% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .gacha-top-open { animation: gachaTopPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .gacha-bot-open { animation: gachaBotPop 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .gacha-card-rise { animation: gachaCardRise 0.68s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
 </head>
 <body class="min-h-screen py-3 px-3 sm:px-5 flex flex-col items-center">
@@ -259,9 +278,16 @@
         <button id="modeArcade" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-amber-500/90 text-white transition cursor-pointer">街机真实</button>
         <button id="modeRelax" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-pink-100/80 hover:text-white transition cursor-pointer">轻松模式</button>
       </div>
+      <div id="poolModeBar" class="inline-flex rounded-xl bg-white/10 p-0.5 border border-pink-200/20 text-xs" role="group" aria-label="夹模式选择">
+        <button id="poolAll" type="button" data-pool="all" class="pool-btn px-2.5 py-1 rounded-lg font-semibold bg-pink-500/90 text-white transition cursor-pointer">🎲 混合</button>
+        <button id="poolDolls" type="button" data-pool="dolls" class="pool-btn px-2.5 py-1 rounded-lg font-semibold text-pink-100/80 hover:text-white transition cursor-pointer">🧸 只要娃娃</button>
+        <button id="poolBoxes" type="button" data-pool="boxes" class="pool-btn px-2.5 py-1 rounded-lg font-semibold text-pink-100/80 hover:text-white transition cursor-pointer">📦 只要模型盒</button>
+        <button id="poolGacha" type="button" data-pool="gacha" class="pool-btn px-2.5 py-1 rounded-lg font-semibold text-pink-100/80 hover:text-white transition cursor-pointer">🔮 只要扭蛋</button>
+      </div>
       <button id="btnRestockDolls" type="button" class="px-3 py-1.5 rounded-xl bg-pink-400/25 hover:bg-pink-400/40 border border-pink-200/35 text-xs font-semibold text-pink-50 transition active:scale-95 cursor-pointer">🎀 补货洋娃娃</button>
       <button id="btnRestockBoxes" type="button" class="px-3 py-1.5 rounded-xl bg-sky-400/25 hover:bg-sky-400/40 border border-sky-200/35 text-xs font-semibold text-sky-50 transition active:scale-95 cursor-pointer">📦 补货模型盒</button>
       <button id="btnRestockLabubu" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400/25 hover:bg-amber-400/40 border border-amber-200/35 text-xs font-semibold text-amber-50 transition active:scale-95 cursor-pointer">✨ 补货Labubu</button>
+      <button id="btnRestockGacha" type="button" class="px-3 py-1.5 rounded-xl bg-violet-400/25 hover:bg-violet-400/40 border border-violet-200/35 text-xs font-semibold text-violet-50 transition active:scale-95 cursor-pointer">🔮 补货扭蛋</button>
       <button id="btnRefill" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-200/25 text-xs font-semibold text-pink-50 transition active:scale-95 cursor-pointer">🔄 重新落娃</button>
       <button id="btnSound" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-pink-200/25 text-xs font-semibold text-pink-50 transition active:scale-95 cursor-pointer" aria-label="切换音效">🔊 音效开</button>
       <button id="btnLang" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-200/35 text-xs font-semibold text-sky-50 transition active:scale-95 cursor-pointer" aria-label="Switch language">🌐 EN</button>
@@ -342,9 +368,6 @@
               <div id="creditDisplay" class="led-display text-base leading-none">10</div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button id="btnWhip" type="button" class="py-1.5 px-2.5 rounded-lg bg-pink-500 hover:bg-pink-400 active:translate-y-0.5 text-white font-extrabold text-xs shadow border border-pink-300/60 transition cursor-pointer" title="快速甩动夹手">
-                ↔ 甩爪
-              </button>
               <button id="btnInsertCoin" type="button" class="py-1.5 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 active:translate-y-0.5 text-amber-950 font-extrabold text-xs shadow border border-amber-200 transition cursor-pointer">
                 🪙 投币 +10
               </button>
@@ -415,8 +438,21 @@
     <div class="pop-in relative w-full max-w-xs bg-gradient-to-b from-[#fff5f8] to-[#f8dde5] rounded-3xl p-5 text-center shadow-2xl border-2 border-white">
       <div class="text-xs font-extrabold tracking-widest uppercase text-pink-500">🎉 恭喜抓到啦！</div>
       <div id="winRarity" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold"></div>
-      <div class="my-3 flex items-center justify-center h-44 rounded-2xl bg-white/85 shadow-inner border border-pink-100 p-2">
-        <img id="winImg" src="" alt="抓到的娃娃" class="max-h-full max-w-full object-contain drop-shadow-lg" />
+      <div id="winMediaBox" class="my-3 relative flex items-center justify-center min-h-[11rem] rounded-2xl bg-white/85 shadow-inner border border-pink-100 p-2 overflow-hidden">
+        <img id="winImg" src="" alt="抓到的娃娃" class="max-h-40 max-w-full object-contain drop-shadow-lg" />
+        <div id="winGachaStage" class="hidden absolute inset-0 flex items-center justify-center">
+          <div id="gachaHalfTop" class="absolute w-28 h-14 -translate-y-7 rounded-t-full border-2 border-white/90 bg-gradient-to-b from-white/75 to-violet-100/55 shadow-md pointer-events-none"></div>
+          <div id="gachaHalfBot" class="absolute w-28 h-14 translate-y-7 rounded-b-full border-2 border-white/80 bg-gradient-to-b from-violet-400 to-fuchsia-500 shadow-lg pointer-events-none"></div>
+          <div id="gachaQuoteCard" class="relative z-10 w-[92%] rounded-2xl bg-gradient-to-br from-[#fffdf7] via-[#fff5f8] to-[#f4eeff] border-2 border-amber-200/90 shadow-xl px-3.5 py-3 text-center">
+            <div class="flex items-center justify-center gap-1.5 text-[10px] font-extrabold tracking-widest text-violet-600 uppercase">
+              <span id="gachaQuoteTag">✨ 今日签语</span>
+              <span class="text-amber-400">·</span>
+              <span id="gachaQuoteProgress">1/16</span>
+            </div>
+            <div id="gachaQuoteText" class="mt-2 text-[15px] leading-relaxed font-black text-stone-800 tracking-wide"></div>
+            <div id="gachaQuoteSub" class="mt-1.5 text-[11px] font-semibold text-violet-500"></div>
+          </div>
+        </div>
       </div>
       <h3 id="winName" class="text-xl font-black text-stone-800"></h3>
       <p id="winDesc" class="text-xs text-stone-600 mt-1"></p>
@@ -523,8 +559,44 @@
           desc: "标志性长兔耳、搪胶俏皮笑脸与尖牙笑容的毛绒拉布布，手感敦实有分量",
           src: "", emoji: "🐰", boxColor: "#d9c2a3",
           radius: 0.26, height: 0.90, mass: 1.38, bounce: 0.20
+        },
+        {
+          id: "gacha", name: "激励扭蛋球 Gacha", rarity: "限定",
+          rarityClass: "bg-violet-100 text-violet-700 border border-violet-300",
+          desc: "半透明圆润扭蛋壳，夹进出货口会自动拧开，掉落一张暖心激励华语签语卡！",
+          src: "", emoji: "🔮", boxColor: "#a78bfa",
+          radius: 0.25, height: 0.50, mass: 0.62, bounce: 0.34, isBox: true, isGacha: true
         }
       ];
+
+      const GACHA_QUOTES = [
+        { tag: "慢慢来", text: "慢慢来，也是一种很稳的进步。", sub: "每一步都算数" },
+        { tag: "闪闪发光", text: "你已经比昨天更勇敢、更接近光了。", sub: "保持自己的节奏" },
+        { tag: "好运降临", text: "你认真投入的每一件小事，都会悄悄发芽。", sub: "静待花开" },
+        { tag: "给自己一点爱", text: "累了就先歇一会儿，今天的你已经很棒啦。", sub: "先抱抱自己" },
+        { tag: "一定可以", text: "再试一次，说不定好运就在下一个转角。", sub: "相信自己" },
+        { tag: "稳住心态", text: "风浪再大，也能一笔一画写出自己的答案。", sub: "不慌不忙" },
+        { tag: "未来可期", text: "愿你眼里有光，心里有爱，脚下有路。", sub: "前路明亮" },
+        { tag: "勇敢出发", text: "不必等一切完美才开始，先出发就赢了一半。", sub: "行动最治愈" },
+        { tag: "小小确幸", text: "今天也会遇到一件让你忍不住笑出来的好事。", sub: "留意身边的甜" },
+        { tag: "内在力量", text: "你比自己想象中更有韧性，也更值得被善待。", sub: "你很珍贵" },
+        { tag: "保持热情", text: "热爱可抵岁月漫长，继续奔赴你喜欢的吧。", sub: "向阳而生" },
+        { tag: "破茧时刻", text: "眼前的卡关不是终点，而是升级前的蓄力。", sub: "马上突破" },
+        { tag: "温柔坚定", text: "心里装着温柔，手里握着坚定，无畏前行。", sub: "刚刚好" },
+        { tag: "收获喜悦", text: "所有默默攒下的努力，都会变成惊喜回到身边。", sub: "功不唐捐" },
+        { tag: "专注当下", text: "把今天这一小关过好，就已经是非常了不起。", sub: "一步一脚印" },
+        { tag: "幸运加满", text: "这颗扭蛋把一整袋好心情都送到你手里啦！", sub: "祝你顺顺利利" }
+      ];
+      const collectedGachaQuotes = new Set();
+      const GACHA_PALETTES = [
+        { bot: 0xff8fab, ribbon: 0xffe066, paper: 0xfffdf2 },
+        { bot: 0x74c0fc, ribbon: 0xff85a2, paper: 0xf8fbff },
+        { bot: 0x63e6be, ribbon: 0xffd43b, paper: 0xf5fffb },
+        { bot: 0xb197fc, ribbon: 0xffa8a8, paper: 0xfbf8ff },
+        { bot: 0xffc078, ribbon: 0x74c0fc, paper: 0xfffbf2 },
+        { bot: 0xfaa2c1, ribbon: 0x63e6be, paper: 0xfff8fa }
+      ];
+      let gachaColorCursor = 0;
 
       // ============================================================
       // 2. PROCEDURAL REALISTIC FABRIC / KNIT / DENIM / PLUSH / METAL PBR TEXTURES
@@ -1311,6 +1383,81 @@
         return g;
       }
 
+      function sculptGacha() {
+        const g = new THREE.Group();
+        const pal = GACHA_PALETTES[gachaColorCursor % GACHA_PALETTES.length];
+        gachaColorCursor++;
+        const R = 0.245;
+
+        // Opaque glossy pastel bottom hemisphere
+        const botGeo = new THREE.SphereGeometry(R, 32, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5);
+        const botMat = new THREE.MeshPhysicalMaterial({
+          color: pal.bot, roughness: 0.20, metalness: 0.04, clearcoat: 0.92, clearcoatRoughness: 0.08
+        });
+        const botMesh = new THREE.Mesh(botGeo, botMat);
+        g.add(botMesh);
+
+        // Flat inner deck inside bottom shell so paper scroll sits visibly inside
+        const innerDeck = new THREE.Mesh(
+          new THREE.CircleGeometry(R * 0.95, 28),
+          new THREE.MeshStandardMaterial({ color: pal.bot, roughness: 0.35 })
+        );
+        innerDeck.rotation.x = -Math.PI / 2;
+        innerDeck.position.y = 0.002;
+        g.add(innerDeck);
+
+        // Translucent glossy clear top acrylic hemisphere
+        const topGeo = new THREE.SphereGeometry(R, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.5);
+        const topMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff, roughness: 0.08, metalness: 0.02,
+          transparent: true, opacity: 0.42, clearcoat: 1.0, clearcoatRoughness: 0.05,
+          depthWrite: false
+        });
+        const topMesh = new THREE.Mesh(topGeo, topMat);
+        g.add(topMesh);
+
+        // Equator white snap-fit seam ring
+        const seamRing = new THREE.Mesh(
+          new THREE.TorusGeometry(R * 1.005, 0.015, 10, 36),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.28, metalness: 0.05 })
+        );
+        seamRing.rotation.x = Math.PI / 2;
+        g.add(seamRing);
+
+        // Tiny rolled fortune paper slip inside the capsule
+        const slipGroup = new THREE.Group();
+        const paper = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.055, 0.19, 14),
+          new THREE.MeshStandardMaterial({ color: pal.paper, roughness: 0.72 })
+        );
+        paper.rotation.z = Math.PI / 2;
+        slipGroup.add(paper);
+
+        const ribbon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.058, 0.058, 0.036, 14),
+          new THREE.MeshStandardMaterial({ color: pal.ribbon, roughness: 0.35, metalness: 0.12 })
+        );
+        ribbon.rotation.z = Math.PI / 2;
+        slipGroup.add(ribbon);
+
+        // Little gold star seal on the top dome
+        const seal = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.042, 0.042, 0.008, 6),
+          new THREE.MeshStandardMaterial({ color: 0xffd43b, roughness: 0.25, metalness: 0.55 })
+        );
+        seal.position.set(0, R * 0.96, 0);
+        g.add(seal);
+
+        slipGroup.position.set(0, 0.068, 0);
+        slipGroup.rotation.y = 0.55;
+        slipGroup.rotation.x = 0.18;
+        g.add(slipGroup);
+
+        // Store hex for win modal matching
+        g.userData.gachaColorHex = "#" + pal.bot.toString(16).padStart(6, "0");
+        return g;
+      }
+
       const SCULPT_BUILDERS = {
         bunny: sculptBunny,
         bear: sculptBear,
@@ -1322,51 +1469,123 @@
         duck: sculptDuck,
         blind_box: sculptBlindBox,
         figure_box: sculptFigureBox,
-        labubu: sculptLabubu
+        labubu: sculptLabubu,
+        gacha: sculptGacha
       };
 
       // ============================================================
       // 4. SOUND ENGINE
       // ============================================================
       class ArcadeAudio {
-        constructor() { this.ctx = null; this.muted = false; this.lastThud = 0; }
+        constructor() { this.ctx = null; this.master = null; this.muted = false; this.lastThud = 0; }
         unlock() {
           if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
+            if (AC) {
+              this.ctx = new AC();
+              // Warm master low-pass + gentle gain so every sound feels silky & studio-mixed
+              const lpf = this.ctx.createBiquadFilter();
+              lpf.type = "lowpass";
+              lpf.frequency.value = 5200;
+              lpf.Q.value = 0.6;
+              const masterGain = this.ctx.createGain();
+              masterGain.gain.value = 0.82;
+              lpf.connect(masterGain);
+              masterGain.connect(this.ctx.destination);
+              this.master = lpf;
+            }
           }
           if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
         }
         toggle() { this.muted = !this.muted; return !this.muted; }
-        tone(freq, dur, type = "sine", vol = 0.08, delay = 0) {
-          if (this.muted || !this.ctx) return;
+        chime(freq, dur = 0.36, vol = 0.09, delay = 0, harmonic = 2.0) {
+          if (this.muted || !this.ctx || !this.master) return;
+          const now = this.ctx.currentTime + delay;
+          const o1 = this.ctx.createOscillator();
+          const o2 = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const g2 = this.ctx.createGain();
+          o1.type = "sine"; o1.frequency.setValueAtTime(freq, now);
+          o2.type = "triangle"; o2.frequency.setValueAtTime(freq * harmonic, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          g2.gain.setValueAtTime(0.0001, now);
+          g2.gain.linearRampToValueAtTime(vol * 0.22, now + 0.008);
+          g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.52);
+          o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.master);
+          o1.start(now); o2.start(now);
+          o1.stop(now + dur + 0.03); o2.stop(now + dur + 0.03);
+        }
+        tone(freq, dur, type = "sine", vol = 0.08, delay = 0, endFreq = null) {
+          if (this.muted || !this.ctx || !this.master) return;
           const now = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = type; osc.frequency.setValueAtTime(freq, now);
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(now); osc.stop(now + dur + 0.02);
+          osc.connect(gain); gain.connect(this.master);
+          osc.start(now); osc.stop(now + dur + 0.025);
         }
-        coin() { this.unlock(); this.tone(1320, 0.08, "sine", 0.09, 0); this.tone(1760, 0.22, "triangle", 0.09, 0.07); }
-        tick() { if (!this.muted && this.ctx) this.tone(240 + Math.random() * 45, 0.035, "triangle", 0.02, 0); }
-        dropStart() { this.unlock(); this.tone(420, 0.12, "triangle", 0.06, 0); this.tone(290, 0.18, "triangle", 0.05, 0.09); }
-        clamp() { this.unlock(); this.tone(160, 0.07, "square", 0.05, 0); this.tone(110, 0.09, "sawtooth", 0.04, 0.05); }
-        strain() { if (!this.muted && this.ctx) this.tone(115 + Math.random() * 25, 0.08, "sawtooth", 0.024, 0); }
+        coin() {
+          this.unlock();
+          // Crisp, bright Japanese arcade coin chime (E6 -> B6 shimmer)
+          this.chime(1318.5, 0.22, 0.085, 0, 2.0);
+          this.chime(1975.5, 0.42, 0.075, 0.075, 2.0);
+        }
+        tick() {
+          if (this.muted || !this.ctx) return;
+          // Soft wooden tactile joystick click
+          this.tone(360 + Math.random() * 45, 0.04, "sine", 0.022, 0, 210);
+        }
+        dropStart() {
+          this.unlock();
+          // Warm marimba two-note start cue
+          this.chime(587.3, 0.18, 0.065, 0, 3.0);
+          this.chime(440.0, 0.28, 0.055, 0.085, 2.0);
+        }
+        clamp() {
+          this.unlock();
+          // Smooth damped mechanical solenoid click (no harsh square/saw buzz)
+          this.tone(240, 0.075, "triangle", 0.055, 0, 92);
+          this.tone(128, 0.09, "sine", 0.05, 0.028, 72);
+        }
+        strain() {
+          if (this.muted || !this.ctx) return;
+          this.tone(155 + Math.random() * 20, 0.065, "sine", 0.016, 0, 128);
+        }
         bounce(intensity = 0.5) {
           if (this.muted || !this.ctx) return;
           const now = performance.now();
-          if (now - this.lastThud < 55) return;
+          if (now - this.lastThud < 58) return;
           this.lastThud = now;
-          this.tone(95 + intensity * 55, 0.09, "sine", Math.min(0.065, 0.015 + intensity * 0.045), 0);
+          const startF = 115 + intensity * 48;
+          this.tone(startF, 0.11, "sine", Math.min(0.068, 0.018 + intensity * 0.042), 0, 56);
         }
-        slip() { this.unlock(); this.tone(340, 0.15, "sawtooth", 0.05, 0); this.tone(220, 0.22, "sawtooth", 0.05, 0.12); this.tone(140, 0.25, "triangle", 0.06, 0.25); }
+        slip() {
+          this.unlock();
+          // Gentle wistful music-box sigh instead of harsh sawtooth
+          this.chime(523.25, 0.24, 0.05, 0, 2.0);
+          this.chime(415.30, 0.28, 0.046, 0.11, 2.0);
+          this.chime(329.63, 0.36, 0.042, 0.23, 2.0);
+        }
         win() {
           this.unlock();
-          [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5].forEach((n, i, arr) => {
-            this.tone(n, i === arr.length - 1 ? 0.35 : 0.12, "triangle", 0.11, i * 0.09);
+          // Sparkling celesta major-9th celebration arpeggio
+          [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((n, i, arr) => {
+            this.chime(n, i === arr.length - 1 ? 0.65 : 0.26, 0.085, i * 0.075, 2.0);
+          });
+        }
+        gachaOpen() {
+          this.unlock();
+          // Playful capsule pop + fairy sparkle chord
+          this.tone(320, 0.09, "sine", 0.08, 0, 740);
+          [783.99, 987.77, 1174.66, 1567.98].forEach((n, i) => {
+            this.chime(n, 0.62, 0.075, 0.07 + i * 0.055, 2.0);
           });
         }
       }
@@ -1385,6 +1604,7 @@
       const CHUTE_WALL_H = 0.68;
 
       const state = {
+        poolMode: "all",
         credits: 10,
         caughtCount: 0,
         tries: 0,
@@ -1460,6 +1680,15 @@
       const btnRestockDolls = document.getElementById("btnRestockDolls");
       const btnRestockBoxes = document.getElementById("btnRestockBoxes");
       const btnRestockLabubu = document.getElementById("btnRestockLabubu");
+      const btnRestockGacha = document.getElementById("btnRestockGacha");
+      const winGachaStage = document.getElementById("winGachaStage");
+      const gachaHalfTop = document.getElementById("gachaHalfTop");
+      const gachaHalfBot = document.getElementById("gachaHalfBot");
+      const gachaQuoteCard = document.getElementById("gachaQuoteCard");
+      const gachaQuoteTag = document.getElementById("gachaQuoteTag");
+      const gachaQuoteProgress = document.getElementById("gachaQuoteProgress");
+      const gachaQuoteText = document.getElementById("gachaQuoteText");
+      const gachaQuoteSub = document.getElementById("gachaQuoteSub");
       const btnSound = document.getElementById("btnSound");
       const modeRelax = document.getElementById("modeRelax");
       const modeArcade = document.getElementById("modeArcade");
@@ -1499,15 +1728,135 @@
       // 6. THREE.JS SCENE & REALISTIC GLASS CABINET
       // ============================================================
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x231b21);
-      scene.fog = new THREE.Fog(0x231b21, 10.5, 22);
+      scene.background = new THREE.Color(0x2c202a);
+      scene.fog = new THREE.Fog(0x2c202a, 14.5, 30);
+
+      // 360° Cozy Japanese Arcade / Pastel Boutique Hall Panorama Backdrop
+      function buildArcadeBackdrop() {
+        const W = 2048, H = 1024;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d");
+
+        // Warm twilight mall gradient (soft cream-peach ceiling -> dusty rose-plum walls -> warm oak floor)
+        const sky = g.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0.0, "#3b2c3a");
+        sky.addColorStop(0.24, "#573c4d");
+        sky.addColorStop(0.46, "#3a2936");
+        sky.addColorStop(0.58, "#281c24");
+        sky.addColorStop(0.64, "#5b4133");
+        sky.addColorStop(1.0, "#2f2018");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, W, H);
+
+        // Recessed warm ceiling LED strips (mall atrium feel)
+        for (let i = 0; i < 8; i++) {
+          const lx = i * (W / 8) + 40;
+          const lg = g.createRadialGradient(lx + 90, 120, 12, lx + 90, 120, 160);
+          lg.addColorStop(0, "rgba(255, 240, 218, 0.72)");
+          lg.addColorStop(0.4, "rgba(255, 210, 185, 0.24)");
+          lg.addColorStop(1, "rgba(255, 210, 185, 0)");
+          g.fillStyle = lg;
+          g.fillRect(lx - 80, 0, 340, 290);
+          g.fillStyle = "rgba(255, 248, 232, 0.85)";
+          g.fillRect(lx, 84, 175, 16);
+        }
+
+        // Soft-focus rows of adjacent pastel claw machines around the room
+        const cabColors = ["#f4a6bc", "#9bd0ff", "#a7f0d2", "#ffe08a", "#c9b5ff", "#ffc29e"];
+        for (let i = 0; i < 14; i++) {
+          const x = i * (W / 14) + 12;
+          const cw = W / 14 - 26;
+          const topY = 305 + (i % 2) * 12;
+          const ch = 310 - (i % 2) * 12;
+          const col = cabColors[i % cabColors.length];
+
+          // Outer glow
+          const glow = g.createRadialGradient(x + cw / 2, topY + 110, 10, x + cw / 2, topY + 110, 115);
+          glow.addColorStop(0, col + "44");
+          glow.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = glow;
+          g.fillRect(x - 45, topY - 40, cw + 90, ch + 60);
+
+          // Machine silhouette body
+          g.fillStyle = "rgba(38, 26, 36, 0.72)";
+          g.fillRect(x, topY, cw, ch);
+
+          // Illuminated top marquee bar
+          g.fillStyle = col + "cc";
+          g.fillRect(x + 4, topY + 4, cw - 8, 24);
+
+          // Soft lit glass showcase window
+          const winG = g.createLinearGradient(0, topY + 34, 0, topY + 175);
+          winG.addColorStop(0, "rgba(255, 245, 238, 0.55)");
+          winG.addColorStop(1, "rgba(220, 195, 210, 0.18)");
+          g.fillStyle = winG;
+          g.fillRect(x + 8, topY + 34, cw - 16, 138);
+
+          // Little blurred plush shapes inside neighboring machines
+          for (let p = 0; p < 4; p++) {
+            g.fillStyle = cabColors[(i + p + 1) % cabColors.length] + "99";
+            g.beginPath();
+            g.arc(x + 22 + p * ((cw - 44) / 3), topY + 150 - (p % 2) * 14, 15, 0, Math.PI * 2);
+            g.fill();
+          }
+
+          // Lower pastel skirt
+          g.fillStyle = col + "40";
+          g.fillRect(x + 4, topY + 180, cw - 8, ch - 186);
+        }
+
+        // Warm bokeh fairy lights drifting across upper background
+        for (let i = 0; i < 65; i++) {
+          const bx = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const by = (Math.sin(i * 78.233) * 19341.123) % 1;
+          const px = Math.abs(bx) * W;
+          const py = 120 + Math.abs(by) * 340;
+          const br = 8 + (i % 5) * 7;
+          const bCol = i % 3 === 0 ? "255,235,190" : (i % 3 === 1 ? "255,190,215" : "180,225,255");
+          const bg = g.createRadialGradient(px, py, 1, px, py, br);
+          bg.addColorStop(0, `rgba(${bCol}, 0.65)`);
+          bg.addColorStop(0.5, `rgba(${bCol}, 0.22)`);
+          bg.addColorStop(1, `rgba(${bCol}, 0)`);
+          g.fillStyle = bg;
+          g.beginPath();
+          g.arc(px, py, br, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Subtle warm wood floor planks near the bottom band
+        g.strokeStyle = "rgba(255, 220, 190, 0.08)";
+        g.lineWidth = 2;
+        for (let y = 650; y < H; y += 34) {
+          g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(24, 48, 28),
+          new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+        );
+        dome.position.y = 1.6;
+        return dome;
+      }
 
       const camera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 45);
       const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.86;
+      renderer.toneMappingExposure = 0.96;
+      scene.add(buildArcadeBackdrop());
+      // Grounded warm oak arcade floor disc beneath the machine
+      const roomFloor = new THREE.Mesh(
+        new THREE.CircleGeometry(18, 48),
+        new THREE.MeshStandardMaterial({ color: 0x4b352a, roughness: 0.72, metalness: 0.08 })
+      );
+      roomFloor.rotation.x = -Math.PI / 2;
+      roomFloor.position.y = -2.25;
+      roomFloor.receiveShadow = true;
+      scene.add(roomFloor);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       // Balanced dark arcade studio reflection map (crisp metal specular without washing out plush!)
@@ -1941,7 +2290,17 @@
 
       function spawnToyPile(dropFromCeiling = false) {
         clearToys();
-        const allIds = [...TOY_CATALOG.map(t => t.id), "bunny", "bear", "shiba", "cat", "duck", "blind_box", "figure_box", "labubu"];
+        const mode = state.poolMode || "all";
+        let allIds;
+        if (mode === "dolls") {
+          allIds = ["bunny", "bear", "girl_doll", "boy_doll", "shiba", "cat", "boba", "duck", "labubu", "bunny", "bear", "shiba", "cat", "duck", "labubu", "girl_doll", "boba"];
+        } else if (mode === "boxes") {
+          allIds = Array.from({ length: 14 }, (_, k) => (k % 2 === 0 ? "blind_box" : "figure_box"));
+        } else if (mode === "gacha") {
+          allIds = Array.from({ length: 18 }, () => "gacha");
+        } else {
+          allIds = [...TOY_CATALOG.map(t => t.id), "bunny", "bear", "shiba", "cat", "duck", "blind_box", "figure_box", "labubu", "gacha", "gacha"];
+        }
         for (let i = allIds.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [allIds[i], allIds[j]] = [allIds[j], allIds[i]];
@@ -1986,7 +2345,7 @@
           state.toys.push({
             id: def.id, name: def.name, rarity: def.rarity, rarityClass: def.rarityClass,
             desc: def.desc, radius: def.radius, height: def.height,
-            mass: def.mass, bounce: def.bounce, src: def.src, emoji: def.emoji || '', isBox: !!def.isBox,
+            mass: def.mass, bounce: def.bounce, src: def.src, emoji: def.emoji || '', isBox: !!def.isBox, isGacha: !!def.isGacha, gachaColorHex: (group.userData && group.userData.gachaColorHex) || "#a78bfa",
             x, y: startY, z,
             yaw,
             vx: (Math.random() - 0.5) * (dropFromCeiling ? 0.35 : 0.02),
@@ -2049,7 +2408,7 @@
           state.toys.push({
             id: def.id, name: def.name, rarity: def.rarity, rarityClass: def.rarityClass,
             desc: def.desc, radius: def.radius, height: def.height,
-            mass: def.mass, bounce: def.bounce, src: def.src, emoji: def.emoji || '', isBox: !!def.isBox,
+            mass: def.mass, bounce: def.bounce, src: def.src, emoji: def.emoji || '', isBox: !!def.isBox, isGacha: !!def.isGacha, gachaColorHex: (group.userData && group.userData.gachaColorHex) || "#a78bfa",
             x, y: startY, z, yaw,
             vx: (Math.random() - 0.5) * 0.28,
             vy: -0.35,
@@ -2129,9 +2488,18 @@
               audio.bounce(Math.min(0.8, impact / 4.2));
             } else {
               t.vy = 0;
-              const floorDrag = t.avalancheTimer > 0 ? 0.86 : 0.60;
-              t.vx *= floorDrag; t.vz *= floorDrag;
-              if (t.avalancheTimer <= 0 && Math.hypot(t.vx, t.vz) < 0.04) { t.vx = 0; t.vz = 0; }
+              if (t.isGacha) {
+                const rollDrag = t.avalancheTimer > 0 ? 0.96 : 0.92;
+                t.vx *= rollDrag; t.vz *= rollDrag;
+                const invR = 1 / Math.max(0.16, t.radius);
+                t.tiltX += t.vz * invR * dt * 1.15;
+                t.tiltZ -= t.vx * invR * dt * 1.15;
+                if (Math.hypot(t.vx, t.vz) < 0.025) { t.vx = 0; t.vz = 0; }
+              } else {
+                const floorDrag = t.avalancheTimer > 0 ? 0.86 : 0.60;
+                t.vx *= floorDrag; t.vz *= floorDrag;
+                if (t.avalancheTimer <= 0 && Math.hypot(t.vx, t.vz) < 0.04) { t.vx = 0; t.vz = 0; }
+              }
               if (t.avalancheTimer <= 0 && Math.abs(t.vtiltX) < 0.05) t.vtiltX = 0;
               if (t.avalancheTimer <= 0 && Math.abs(t.vtiltZ) < 0.05) t.vtiltZ = 0;
               // Gently settle into either flat-lying or upright rest when no longer collapsing
@@ -2425,12 +2793,9 @@
       // ============================================================
       let toastTimer = null;
       function showToast(msg) {
-        statusToast.textContent = msg;
-        statusToast.classList.remove("hidden", "toast-anim");
-        void statusToast.offsetWidth;
-        statusToast.classList.add("toast-anim");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => statusToast.classList.add("hidden"), 2200);
+        // Hidden per user preference: keep the 3D viewport clean without grab/percent/pity hint overlays.
+        if (statusToast) statusToast.classList.add("hidden");
+        return;
       }
 
       function updateHUD() {
@@ -2492,15 +2857,41 @@
       }
 
       function openWinModal(toy) {
-        winImg.src = toy.src || ""; winImg.style.display = toy.src ? "block" : "none";
-        winName.textContent = toy.name;
-        winDesc.textContent = toy.desc;
+        const isGacha = !!toy.isGacha;
+        if (isGacha && winGachaStage) {
+          winImg.style.display = "none";
+          winGachaStage.classList.remove("hidden");
+          const qIdx = Math.floor(Math.random() * GACHA_QUOTES.length);
+          const q = GACHA_QUOTES[qIdx];
+          collectedGachaQuotes.add(qIdx);
+          gachaQuoteTag.textContent = `✨ ${q.tag}`;
+          gachaQuoteProgress.textContent = `已收集 ${collectedGachaQuotes.size}/${GACHA_QUOTES.length}`;
+          gachaQuoteText.textContent = `“${q.text}”`;
+          gachaQuoteSub.textContent = q.sub;
+          const capHex = toy.gachaColorHex || "#a78bfa";
+          gachaHalfBot.style.background = `linear-gradient(180deg, ${capHex}, #7c3aed)`;
+          // Restart crack-open animations
+          gachaHalfTop.classList.remove("gacha-top-open");
+          gachaHalfBot.classList.remove("gacha-bot-open");
+          gachaQuoteCard.classList.remove("gacha-card-rise");
+          void gachaHalfTop.offsetWidth;
+          gachaHalfTop.classList.add("gacha-top-open");
+          gachaHalfBot.classList.add("gacha-bot-open");
+          gachaQuoteCard.classList.add("gacha-card-rise");
+          winName.textContent = "开蛋成功 · 激励签语";
+          winDesc.textContent = `「${q.text}」`;
+        } else {
+          if (winGachaStage) winGachaStage.classList.add("hidden");
+          winImg.src = toy.src || ""; winImg.style.display = toy.src ? "block" : "none";
+          winName.textContent = toy.name;
+          winDesc.textContent = toy.desc;
+        }
         winRarity.textContent = `${toy.rarity}款`;
         winRarity.className = `inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${toy.rarityClass}`;
         winModal.classList.remove("hidden");
         lastPrizePreview.innerHTML = `${toy.src ? `<img src="${toy.src}" alt="${toy.name}" class="w-8 h-8 object-contain drop-shadow" />` : `<span class="text-xl">${toy.emoji || "📦"}</span>`}<span class="font-bold text-pink-50">${toy.name}</span>`;
         if (typeof confetti === "function") {
-          confetti({ particleCount: 80, spread: 70, origin: { y: 0.56 }, colors: ["#ff85a2", "#ffd166", "#fff1f5", "#a0c4ff", "#caffbf"] });
+          confetti({ particleCount: isGacha ? 110 : 80, spread: isGacha ? 82 : 70, origin: { y: 0.56 }, colors: isGacha ? ["#c4b5fd", "#ffd166", "#ff85a2", "#63e6be", "#fff1f5"] : ["#ff85a2", "#ffd166", "#fff1f5", "#a0c4ff", "#caffbf"] });
         }
       }
 
@@ -3051,19 +3442,7 @@
       window.addEventListener("keyup", e => { state.keys[e.key] = false; });
 
       btnGrab.addEventListener("click", triggerGrab);
-      const btnWhip = document.getElementById("btnWhip");
-      if (btnWhip) {
-        btnWhip.addEventListener("click", () => {
-          if (state.phase !== "IDLE") return;
-          audio.unlock();
-          const dir = (state.swingX >= 0 ? -1 : 1);
-          state.swingVX += dir * 1.32;
-          state.swingVZ += (Math.random() - 0.5) * 0.35;
-          state.headTiltVZ -= dir * 0.85;
-          audio.tick();
-          dirBadge.textContent = "⚡ 甩爪摆动中";
-        });
-      }
+      
       btnInsertCoin.addEventListener("click", () => { audio.coin(); state.credits += 10; persistState(); updateHUD(); showToast("已投币 +10！"); });
       btnRefill.addEventListener("click", () => {
         audio.unlock();
@@ -3090,6 +3469,32 @@
         const added = spawnExtraToys(["labubu", "labubu", "labubu"]);
         if (added > 0) { audio.coin(); showToast(`已补货 ${added} 只 Labubu 精灵！`); }
       });
+      btnRestockGacha.addEventListener("click", () => {
+        audio.unlock();
+        if (state.phase !== "IDLE") { showToast("请等机械爪回位后再补货～"); return; }
+        const added = spawnExtraToys(["gacha", "gacha", "gacha", "gacha"]);
+        if (added > 0) { audio.coin(); showToast(`已补货 ${added} 颗激励扭蛋球！`); }
+      });
+
+      const poolButtons = Array.from(document.querySelectorAll(".pool-btn"));
+      function setPoolMode(nextMode) {
+        if (state.phase !== "IDLE") return;
+        state.poolMode = nextMode;
+        poolButtons.forEach(btn => {
+          const active = btn.dataset.pool === nextMode;
+          btn.className = active
+            ? "pool-btn px-2.5 py-1 rounded-lg font-semibold bg-pink-500/90 text-white transition cursor-pointer"
+            : "pool-btn px-2.5 py-1 rounded-lg font-semibold text-pink-100/80 hover:text-white transition cursor-pointer";
+        });
+        audio.coin();
+        spawnToyPile(true);
+      }
+      poolButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          audio.unlock();
+          setPoolMode(btn.dataset.pool);
+        });
+      });
       btnSound.addEventListener("click", () => { btnSound.textContent = audio.toggle() ? "🔊 音效开" : "🔇 已静音"; });
       // Live in-page 中文 / EN UI switcher (works directly inside Canvas without page reload!)
       const btnLang = document.getElementById("btnLang");
@@ -3103,6 +3508,11 @@
         ["🎀 补货洋娃娃", "🎀 Restock Dolls"],
         ["📦 补货模型盒", "📦 Restock Boxes"],
         ["✨ 补货Labubu", "✨ Restock Labubu"],
+        ["🔮 补货扭蛋", "🔮 Restock Gacha"],
+        ["🎲 混合", "🎲 Mixed"],
+        ["🧸 只要娃娃", "🧸 Dolls Only"],
+        ["📦 只要模型盒", "📦 Boxes Only"],
+        ["🔮 只要扭蛋", "🔮 Gacha Only"],
         ["🔄 重新落娃", "🔄 Reset Pile"],
         ["🔊 音效开", "🔊 Sound On"],
         ["🔇 已静音", "🔇 Muted"],
@@ -3664,7 +4074,7 @@
               state.collection[t.id] = (state.collection[t.id] || 0) + 1;
               state.lastCaught = t;
               persistState();
-              audio.win();
+              if (t.isGacha) audio.gachaOpen(); else audio.win();
               openWinModal(t);
               updateHUD();
               return;
